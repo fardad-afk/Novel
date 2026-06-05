@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garis yang Tak Pernah Ketemu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #0b111e; --bg-2: #151f32; --accent: #3b82f6;
+            --text-1: #f3f4f6; --text-2: #9ca3af;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg-1); color: var(--text-1); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.6; }
+        nav { position: fixed; top: 0; width: 100%; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; background: rgba(11, 17, 30, 0.8); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.05); z-index: 100; }
+        .logo { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.2rem; cursor: pointer; }
+        .nav-btns { display: flex; gap: 0.5rem; }
+        .btn { background: var(--bg-2); border: 1px solid rgba(255,255,255,0.1); color: var(--text-1); padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.2s; }
+        .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .container { max-width: 1200px; margin: 70px auto 0; display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 70px); }
+        aside { border-right: 1px solid rgba(255,255,255,0.05); padding: 1.5rem; position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto; }
+        aside h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 1rem; }
+        .chap-list { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+        .chap-item { padding: 0.75rem; border-radius: 8px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
+        .chap-item:hover { background: rgba(255,255,255,0.03); }
+        .chap-item.active { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); }
+        .chap-item .c-num { font-size: 0.7rem; color: var(--text-2); font-weight: 600; }
+        .chap-item .c-title { font-size: 0.85rem; font-weight: 500; }
+        main { padding: 2.5rem 3rem; max-width: 750px; margin: 0 auto; width: 100%; }
+        .welcome { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 60vh; gap: 1rem; }
+        .welcome h1 { font-family: 'Playfair Display', serif; font-size: 2.8rem; }
+        .welcome p { color: var(--text-2); font-style: italic; }
+        .reader { display: none; }
+        .c-header { margin-bottom: 2.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1.5rem; }
+        .c-header .meta { font-size: 0.8rem; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+        .c-header h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-top: 0.2rem; }
+        .c-body p { font-family: 'Playfair Display', serif; font-size: 1.1rem; line-height: 1.8; color: rgba(255,255,255,0.85); margin-bottom: 1.5rem; text-align: justify; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(7,11,20,0.7); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 200; }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .card { background: var(--bg-2); border: 1px solid rgba(255,255,255,0.1); width: 90%; max-width: 420px; border-radius: 16px; padding: 2rem; position: relative; }
+        .card h2 { font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; }
+        .card p { color: var(--text-2); font-size: 0.9rem; margin-bottom: 1.2rem; }
+        .close { position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: var(--text-2); font-size: 1.2rem; cursor: pointer; }
+        .lang-opts { display: flex; flex-direction: column; gap: 0.5rem; }
+        .l-btn { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); color: var(--text-1); padding: 0.8rem; border-radius: 10px; cursor: pointer; text-align: left; font-weight: 500; transition: 0.2s; }
+        .l-btn.active { background: rgba(59,130,246,0.15); border-color: var(--accent); }
+        .profile { display: flex; align-items: center; gap: 1rem; background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+        .avatar { width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; justify-content: center; align-items: center; font-weight: bold; }
+        @media (max-width: 850px) { .container { grid-template-columns: 1fr; } aside { display: none; } main { padding: 1.5rem; } .welcome h1 { font-size: 2rem; } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="showWelcome()">Garis yang Tak Pernah Ketemu</div>
+        <div class="nav-btns">
+            <button class="btn" onclick="openM('authorModal')">Penulis</button>
+            <button class="btn" onclick="openM('setModal')">Setelan</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <aside>
+            <h3 id="sideTitle">Daftar Isi</h3>
+            <ul class="chap-list" id="sidebar"></ul>
+        </aside>
+
+        <main>
+            <div id="welcome" class="welcome">
+                <h1 id="wTitle">Garis yang Tak Pernah Ketemu</h1>
+                <p id="wSub">Sebuah Perjalanan Menerima Kenyataan</p>
+                <button class="btn" style="background:var(--accent); padding:0.8rem 1.5rem;" onclick="startRead()" id="wBtn">Mulai Membaca</button>
+            </div>
+
+            <div id="reader" class="reader">
+                <div class="c-header">
+                    <div class="meta" id="cNum">Bab 1</div>
+                    <h2 id="cTitle">Judul Bab</h2>
+                </div>
+                <div class="c-body" id="cContent"></div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal" id="setModal">
+        <div class="card">
+            <button class="close" onclick="closeM('setModal')">&times;</button>
+            <h2 id="mSetTitle">Setelan Bahasa</h2>
+            <p id="mSetDesc">Pilih bahasa untuk membaca teks novel ini.</p>
+            <div class="lang-opts">
+                <button class="l-btn active" id="lId" onclick="setLang('id')">Bahasa Indonesia</button>
+                <button class="l-btn" id="lEn" onclick="setLang('en')">English (Translation)</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="authorModal">
+        <div class="card">
+            <button class="close" onclick="closeM('authorModal')">&times;</button>
+            <h2 id="mAuthTitle">Tentang Penulis</h2>
+            <p id="mAuthDesc">Kreator di balik karya fiksi digital ini.</p>
+            <div class="profile">
+                <div class="avatar">FA</div>
+                <div>
+                    <h4 style="color:#fff;">Fardad Adisaputra</h4>
+                    <span style="font-size:0.75rem; color:var(--accent); font-weight:600;" id="lRole">Penulis Novel</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const novelData = {
+            id: {
+                chapters: [
+                    {
+                        num: "Bab 1", title: "Asing di Antara Gedung Tinggi",
+                        paragraphs: [
+                            "Jakarta tidak pernah tidur, dan bagi Fardad, kota ini terlalu bising untuk seseorang yang hanya mendambakan ketenangan dalam kesehariannya. Deru mesin kendaraan yang saling bersahutan di jalanan beraspal seolah menjadi latar suara yang konstan memekakkan telinga sejak hari pertama kakinya menginjakkan kaki di tanah ibu kota yang padat ini. Kepindahannya di awal masa Sekolah Menengah Pertama bukan sekadar berpindah alamat rumah, melainkan sebuah migrasi paksa ke dalam semesta yang sepenuhnya asing bagi dirinya. Lorong-lorong sekolah baru yang dipadati oleh ratusan anak dengan dialek Jakarta yang cepat membuat Fardad memilih untuk menarik diri, melangkah pelan di sepanjang dinding, dan berusaha menjadi sosok yang tidak terlihat.[span_1](start_span)[span_1](end_span)",
+                            "Setiap pagi, Fardad duduk di bangku baris belakang kelasnya, memandangi bayangan pohon di luar jendela yang bergerak lambat ditiup angin sepoi-sepoi. Ia menetapkan sebuah target sederhana di kepalanya: datang tepat waktu, mendengarkan penjelasan guru, mengerjakan tugas, lalu pulang ke rumah tanpa perlu terlibat dalam drama remaja mana pun. Baginya, menjadi bayang-bayang adalah cara terbaik untuk bertahan hidup di kota yang serba tergesa-gesa dan penuh dengan kompetisi ini. Namun, benteng pertahanan yang ia bangun dengan penuh kehati-hatian itu mendadak runtuh pada sebuah pagi yang biasa, ketika seorang siswa perempuan melangkah masuk melewati pintu kelas dengan langkah yang sangat tenang.[span_2](start_span)[span_2](end_span)",
+                            "Perempuan itu bernama Nazya, sosok yang kelak akan menjadi bagian dari ingatan panjang yang sulit untuk dihapus dari kepala Fardad. Di tengah hiruk-pikuk kelas yang dipenuhi suara tawa keras dan teriakan anak-anak lain, Nazya membawa atmosfer yang berbeda dan menenangan. There is an aura of calmness attached to her behavior, a sharp contrast when compared to the noisy city of Jakarta which Fardad deeply hated from the very beginning. Saat pandangan mereka pertama kali bertemu secara tidak sengaja, Fardad merasakan ada sesuatu yang janggal berdetak di dalam dadanya, sebuah perasaan asing yang belum pernah ia alami sebelumnya.[span_3](start_span)[span_3](end_span)",
+                            "Kekaguman itu datang tanpa permisi, menyelinap di antara tumpukan buku catatan pelajaran matematika dan lembar-lembar tugas sekolah yang membosankan setiap harinya. Sejak hari itu, sudut pandang Fardad terhadap ruang kelas berubah total; matanya kini punya satu titik fokus yang selalu dicari secara diam-diam di sela pelajaran. Ia mulai memperhatikan bagaimana cara Nazya mendengarkan guru atau bagaimana ia tersenyum saat mengobrol dengan teman-temannya. Semua detail kecil itu terekam sempurna dalam memori Fardad, menjadikannya sebuah rahasia kecil yang ia simpan rapat-rapat dari dunia luar.[span_4](start_span)[span_4](end_span)",
+                            "Fardad sadar bahwa menyukai seseorang dalam diam di lingkungan baru seperti Jakarta adalah sebuah tantangan yang sangat berat untuk dihadapi. Ia tidak memiliki keberanian untuk sekadar menyapa atau duduk di dekatnya, memilih untuk tetap berada di barisan belakang sebagai penonton yang setia. Baginya, bisa melihat Nazya dalam keadaan baik setiap hari sudah lebih dari cukup untuk menenangkan hatinya yang sering merasa asing di kota ini. Kekaguman yang polos itu terus bertumbuh, mengakar kuat di dalam hatinya yang paling dalam seiring berjalannya waktu sekolah.[span_5](start_span)[span_5](end_span)",
+                            "Namun, Jakarta tetaplah Jakarta dengan segala dinamikanya yang cepat, membuat Fardad sering merasa cemas jika posisinya sebagai bayang-bayang akan bergeser. Ia takut jika suatu hari keberadaannya diketahui atau justru membuat Nazya merasa terganggu jika ia bertindak terlalu jauh. Oleh karena itu, ia memilih untuk tetap diam, menjaga jarak yang aman, dan membiarkan perasaan itu mengalir tanpa arah yang jelas. Hari-hari SMP dilewatinya dengan memandangi punggung Nazya dari kejauhan, berharap waktu bisa melambat sedikit saja.[span_6](start_span)[span_6](end_span)",
+                            "Pada akhirnya, Bab pertama dari kehidupannya di Jakarta ditutup dengan sebuah perasaan kagum yang tidak pernah tersampaikan secara langsung kepada sang pemilik nama. Fardad tetap menjadi anak baru yang pendiam, dan Nazya tetap menjadi sosok tenang yang tak tergapai di tengah ramainya kelas. Masa-masa awal ini menjadi fondasi dari sebuah pencarian panjang tentang arti kehadiran seseorang dalam hidupnya. Sebuah awal yang tenang namun menyimpan badai perasaan yang siap meledak kapan saja di masa depan yang tak terduga.[span_7](start_span)[span_7](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Bab 2", title: "Kotak Persegi dan Sinyal yang Jarang",
+                        paragraphs: [
+                            "Menyimpan perasaan sendirian di usia remaja adalah bentuk siksaan yang paling halus bagi pikiran Fardad yang selalu mendamba kedamaian. Hubungan mereka berjalan di atas garis tipis antara teman sekelas yang sesekali bertukar pinjaman alat tulis dan dua orang asing yang kebetulan berbagi ruang yang sama. Ketika libur sekolah tiba atau saat mereka terpisah jarak, dunia virtual menjadi satu-satunya tempat di mana Fardad merasa bisa sedikit lebih dekat dengan dunia Nazya. Melalui layar kotak persegi komputer, ia mencoba mencari tahu apa yang disukai oleh cewek yang telah mencuri perhatiannya sejak hari pertama sekolah tersebut.[span_8](start_span)[span_8](end_span)",
+                            "Di sinilah Fardad menemukan bahwa mereka memiliki satu kesamaan kecil, yaitu sama-sama memiliki akun di platform game online bernama Roblox. Mengetahui hal itu, jantung Fardad berdegup kencang, merasa bahwa ini adalah jembatan kecil yang bisa menghubungkan dunia mereka yang selama ini berjarak sangat jauh. Namun, Fardad bukanlah tipe remaja yang menghabiskan seluruh waktunya di depan game, ia tidak terlalu sering bermain atau mabar online karena kesibukannya yang lain. Hal ini membuat setiap kesempatan yang ada menjadi sebuah momen yang teramat langka dan sangat berharga dalam hidupnya.[span_9](start_span)[span_9](end_span)",
+                            "Momen mabar Roblox bareng Nazya bisa dihitung dengan jari dalam hitungan bulan, menjadikannya sebuah peristiwa besar yang selalu dinantikan oleh Fardad. Ketika sinyal internet mempertemukan karakter virtual mereka di dalam game, Fardad merasa ketenangan yang biasa ia lihat di kelas kini berpindah ke dalam ruang obrolan game yang sederhana. Mereka bermain tanpa banyak kata, hanya melakukan misi-misi kecil atau sekadar berjalan bersama di dunia piksel yang penuh warna. Bagi Fardad, momen langka itu sudah lebih dari cukup untuk mengobati rasa rindunya selama masa liburan sekolah yang sepi.[span_10](start_span)[span_10](end_span)",
+                            "Namun, fase menyenangkan itu tidak bertahan lama karena badai yang lebih besar datang tanpa bisa dihindari oleh siapapun, yaitu kelulusan sekolah. Setelah melepaskan seragam SMP, mereka berdua melanjutkan pendidikan ke jenjang yang berbeda, membuat jarak fisik di antara mereka semakin membentang lebar. Fase lost contact yang panjang dan menyakitkan pun dimulai, memutuskan semua interaksi yang awalnya sudah sangat minim tersebut. Pesan-pesan di game tidak lagi dibalas, dan karakter virtual Nazya tidak pernah terlihat online lagi di dalam daftar pertemanan Fardad.[span_11](start_span)[span_11](end_span)",
+                            "Hari-hari berganti menjadi bulan, and bulan menumpuk menjadi tahun tanpa ada satu pun sapaan yang melintasi layar ponsel atau komputer Fardad yang mulai berdebu. Nazya seolah lenyap ditelan bumi Jakarta yang luas, meninggalkan Fardad dalam ketidakpastian yang mengambang tanpa arah yang jelas. Sinyal yang jarang itu kini benar-benar hilang, menyisakan ruang kosong yang dipenuhi oleh pertanyaan-pertanyaan yang tidak akan pernah menemukan jawabannya. Fardad kembali terjebak dalam kesendirian, memandangi layar monitor yang kini terasa dingin tanpa kehadiran sosok yang dikaguminya.[span_12](start_span)[span_12](end_span)",
+                            "Ingatan tentang momen mabar yang jarang itu justru menjadi semakin kuat ketika jarak memisahkan mereka secara total di dunia nyata. Fardad sering kali masuk ke dalam game hanya untuk melihat nama akun Nazya, berharap ada keajaiban di mana statusnya berubah menjadi online kembali. Namun, realitas selalu berhasil memukulnya mundur, memaksanya menerima bahwa dunia virtual pun tidak bisa menahan seseorang yang ingin pergi. Labirin emosional itu semakin rumit, membuat Fardad terus berputar-putar di tempat yang sama tanpa pintu keluar.[span_13](start_span)[span_13](end_span)",
+                            "Fase ini mengajarkan Fardad bahwa teknologi pun memiliki batasan dalam mendekatkan dua hati yang tidak ditakdirkan untuk bersama sejak awal. Sinyal yang jarang dan mabar yang tidak seberapa sering itu kini bertransformasi menjadi kenangan manis sekaligus getir di kepala. Ia harus belajar berjalan di dunia nyata yang bising tanpa ada lagi harapan kecil yang menyala di balik layar kotak perseginya. Cerita tentang Nazya di era virtual ini berakhir dengan sunyi, meninggalkan jejak kerinduan yang mendalam di hati Fardad.[span_14](start_span)[span_14](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Bab 3", title: "Berani yang Berujung Dingin",
+                        paragraphs: [
+                            "Ada titik di mana rasa penasaran dan sesak karena memendam perasaan menjadi jauh lebih menyakitkan daripada ketakutan akan sebuah penolakan yang nyata. Setelah bertahun-tahun terjebak dalam ketidakpastian yang ia ciptakan sendiri, Fardad akhirnya sampai pada batas maksimal pertahanan mentalnya sebagai seorang cowok. Ia memutuskan bahwa ia tidak bisa terus-menerus hidup di bawah bayang-bayang masa lalu yang menahannya untuk melangkah maju ke depan. Dengan jemari yang gemetar dan jantung yang berdegup kencang hingga terasa ke ujung tenggorokan, ia mengumpulkan seluruh sisa keberaniannya untuk menghubungi Nazya kembali.[span_15](start_span)[span_15](end_span)",
+                            "Momen pengakuan atau confess itu tidak hanya terjadi sekali dalam hidup Fardad, melainkan sebuah perjuangan berulang yang menguras seluruh emosinya. Ia mengumpulkan keberaniannya berkali-kali, mencoba meruntuhkan jarak menahun yang terlanjur membentang kokoh di antara kehidupan mereka berdua. Fardad menyusun kata-kata dengan penuh kehati-hatian di pesan singkatnya, memastikan setiap kalimat mencerminkan ketulusan perasaannya sejak zaman SMP dulu. Ia mengesampingkan rasa gengsinya, menurunkan egonya demi sebuah kejelasan yang selama ini selalu ia pertanyakan dalam diam.[span_16](start_span)[span_16](end_span)",
+                            "Namun, harapan tinggi yang ia gantungkan di langit-langit kamarnya harus berbenturan dengan kenyataan realitas yang teramat keras dan menusuk hati. Respon yang ia terima dari Nazya tidak pernah sesuai dengan skenario indah yang sering ia bangun di dalam mimpi-mimpinya yang paling indah. Nazya membalas pesan pengakuannya dengan sebuah ketenangan yang sama seperti dulu, namun kali ini ketenangan itu terasa seperti tembok es yang sangat dingin. Tidak ada ruang bagi Fardad untuk masuk, tidak ada kesempatan kedua yang ditawarkan oleh cewek yang selama ini ia tunggu jalannya.[span_17](start_span)[span_17](end_span)",
+                            "Setiap penolakan yang tersirat dari jawaban-jawaban pendek dan kaku dari Nazya meninggalkan luka goresan baru yang perih di hati Fardad yang rapuh. Tidak ada teriakan marah atau drama remaja yang meledak-ledak di antara mereka; hanya sebuah penolakan sunyi yang mematikan segala harapan. Fardad harus menelan kenyataan pahit bahwa perjuangannya selama bertahun-tahun ini hanyalah sebuah perjalanan searah yang berakhir tragis di jalan buntu. Sifat Nazya yang tetap dingin menegaskan bahwa perasaan Fardad memang tidak pernah memiliki tempat di hidupnya.[span_18](start_span)[span_18](end_span)",
+                            "Perasaan sesak itu membuat Fardad sempat mempertanyakan keputusannya untuk menjadi berani dan jujur tentang apa yang ia rasakan selama ini. Ia merasa bodoh karena telah menginvestasikan waktu dan emosinya pada sosok yang bahkan tidak menoleh sedikit pun ke arahnya. Tembok es itu terlalu tinggi untuk didaki, dan Fardad menyadari bahwa tenaganya telah habis terkuras dalam pendakian yang sia-sia ini. Keberanian yang ia banggakan ternyata hanya membawanya pada ruang hampa yang penuh dengan rasa kecewa.[span_19](start_span)[span_19](end_span)",
+                            "Dengan sisa-sisa harga diri yang terluka dan perasaan yang remuk redam, Fardad perlahan-lahan mulai belajar untuk menarik kembali langkah kakinya. Ia menyadari bahwa memaksakan sebuah perasaan yang tidak berbalas hanya akan membuat dirinya semakin terlihat menyedihkan di mata orang lain dan dirinya sendiri. Kenyataan pahit ini harus ditelan bulat-bulat sebagai bagian dari risiko mencintai dalam diam yang terlalu lama di masa muda. Bab tentang Nazya akhirnya ditutup dengan rasa dingin yang membeku di dalam hatinya.[span_20](start_span)[span_20](end_span)",
+                            "Malam-malam setelah kejadian itu dilewati Fardad dengan merenungi arti penolakan yang sesungguhnya di dalam sebuah hubungan manusia. Ia memandangi ruang obrolan yang kini membisu, berjanji pada diri sendiri untuk tidak akan pernah mengemis perhatian lagi pada orang yang sama. Keberanian yang berujung dingin ini menjadi tamparan keras yang menyadarkannya dari mimpi panjang yang semu. Fardad siap mengemas barang-barangnya, bersiap meninggalkan Jakarta dan segala memori tentang Nazya untuk mencari suaka baru.[span_21](start_span)[span_21](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Bab 4", title: "Kode Baru di SMK Bojong",
+                        paragraphs: [
+                            "Pergantian status dari siswa SMP menjadi siswa Sekolah Menengah Kejuruan membawa perubahan besar yang sangat dinantikan dalam hidup Fardad yang sempat hancur. Ia memilih untuk melanjutkan pendidikannya di SMK Negeri 1 Bojong, sebuah tempat yang ia harap bisa menjadi suaka baru untuk menyembuhkan luka lamanya. Mengambil jurusan PPLG (Pengembangan Perangkat Lunak dan Gim), dunia Fardad mendadak berubah total menjadi lingkungan yang dipenuhi teknologi. Kini hari-harinya diisi oleh barisan baris kode yang kaku, logika pemrograman yang rumit, dan layar monitor yang menyala terang.[span_22](start_span)[span_22](end_span)",
+                            "Baginya, sintaksis bahasa Python, HTML, CSS, dan logika C++ jauh lebih mudah dipahami dan diprediksi daripada rumitnya perasaan seorang manusia. Kode pemrograman memiliki aturan yang pasti; jika ada eror, ia hanya perlu mencari di baris mana yang salah dan memperbaikinya agar program berjalan mulus. Berbeda dengan hati manusia yang penuh dengan variabel tidak menentu dan sering kali memberikan hasil yang tidak terduga sama sekali. Di SMK Negeri 1 Bojong inilah, Fardad menenggelamkan seluruh dirinya ke dalam kesibukan tugas-tugas coding yang padat dan menantang.[span_23](start_span)[span_23](end_span)",
+                            "Ketika kepalanya mulai pusing memikirkan eror pada baris kode yang ia susun hingga larut malam, ia merasa anehnya itu adalah sebuah pelarian yang menenangkan. Pikiran tentang Jakarta, masa lalu yang kelam, dan penolakan dingin dari Nazya perlahan-lahan mulai tergeser oleh logika algoritma yang menuntut fokus penuh. Ia mulai percaya bahwa lingkungan baru di Bojong ini benar-benar telah memberikan apa yang selama ini ia cari demi kedamaian jiwanya. Kesibukan barunya sebagai anak PPLG sukses menjadi obat bius yang meredakan rasa sakit hatinya secara perlahan.[span_24](start_span)[span_24](end_span)",
+                            "Setiap hari dilewatinya di dalam lab komputer yang dingin bersama teman-teman barunya yang memiliki ketertarikan yang sama di bidang teknologi dan pengembangan game. Fardad merasa hidupnya kini memiliki tujuan yang lebih jelas dan terarah untuk masa depannya sendiri sebagai seorang programmer. Ia belajar bagaimana membangun sebuah sistem dari dasar, menyusun logika yang kuat, dan menciptakan dunia virtualnya sendiri di dalam komputer. Aktivitas ini membuatnya merasa memegang kendali penuh atas jalannya kehidupan tanpa perlu bergantung pada perasaan orang lain.[span_25](start_span)[span_25](end_span)",
+                            "Namun, di sela-sela mengetik kode, sesekali bayangan masa lalu masih suka melintas sekilas di pikirannya seperti sebuah bug dalam sistem. Fardad dengan cepat menepisnya, menekan tombol delete di kepalanya, dan kembali fokus pada barisan sintaks di layarnya. Ia tidak ingin merusak ketenangan yang sudah susah payah ia bangun di SMK Negeri 1 Bojong ini hanya karena bayangan masa lalu. Kode-kode baru ini harus menjadi lembaran baru yang bersih dari noda-noda patah hati zaman SMP dulu.[span_26](start_span)[span_26](end_span)",
+                            "Proses adaptasinya di Bojong berjalan dengan sangat baik, mengembalikan rasa percaya diri yang sempat hilang akibat penolakan beruntun yang ia terima. Teman-teman sejurusan yang asyik dan lingkungan yang mendukung membuat Fardad merasa dihargai sebagai seorang individu yang memiliki potensi besar. Ia bukan lagi Fardad yang kikuk di lorong sekolah Jakarta, melainkan anak PPLG yang fokus pada karya dan pengembangan diri. Kehidupan barunya terasa begitu teratur dan damai seperti program yang berhasil di-compile tanpa eror.[span_27](start_span)[span_27](end_span)",
+                            "Pada akhir cerita, babak awal di SMK Negeri 1 Bojong ini berhasil membentuk karakter Fardad yang baru, yang lebih logis dan terstruktur dalam berpikir. Ia merasa pelariannya ke dunia coding adalah keputusan terbaik yang pernah ia ambil dalam hidupnya yang penuh lika-liku ini. Dengan barisan kode baru di tangan, Fardad siap menghadapi hari-hari ke depan dengan keyakinan penuh.[span_28](start_span)[span_28](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Bab 5", title: "Bantara dan Tipe Ideal yang Nyata",
+                        paragraphs: [
+                            "Selain ruang lab komputer yang dipenuhi perangkat elektronik dan kode pemrograman, kehidupan Fardad di SMK Negeri 1 Bojong juga diwarnai oleh kegiatan luar ruangan. Dedikasinya di organisasi Pramuka membawanya meraih pangkat Penegak Bantara, sebuah tanggung jawab baru yang menuntut kedisiplinan dan kerja sama tim yang solid di lapangan. Di sinilah, di bawah terik matahari siang yang membakar kulit dan aroma tanah basah setelah diguyur hujan sore, semesta mempertemukannya dengan seorang cewek bernama Mouzza. Kehadiran Mouzza di organisasi tersebut mendadak menarik perhatian Fardad yang selama ini selalu bersikap acuh tak acuh.[span_29](start_span)[span_29](end_span)",
+                            "Mouzza adalah rekan sesama anggota Pramuka Penegak Bantara yang memiliki kepribadian sangat aktif, ceria, dan penuh dengan energi positif dalam setiap kegiatan. Berbeda jauh dengan ketenangan Nazya yang selalu berjarak dan sulit digapai, kehadiran Mouzza terasa sangat nyata dan langsung masuk ke dalam lingkaran keseharian Fardad. Mereka sering kali ditempatkan dalam tim yang sama untuk mengurus berbagai keperluan organisasi, mulai dari mempersiapkan perlengkapan kemah hingga mengoordinasi barisan. Kedekatan fisik dan intensitas pertemuan di lapangan sekolah membuat Fardad mulai memperhatikan sosok Mouzza lebih dalam.[span_30](start_span)[span_30](end_span)",
+                            "Satu hal yang membuat Fardad benar-benar terkejut dan tertarik adalah ketika ia mengetahui bahwa Mouzza juga memiliki ketertarikan yang besar pada dunia game. Lebih spesifik lagi, Mouzza ternyata sangat suka bermain Roblox, sebuah fakta yang langsung membuat jantung Fardad berdetak lebih cepat dari biasanya. Bagi Fardad, seorang cewek yang suka bermain game, terutama game yang sama dengannya, adalah perwujudan dari tipe ideal yang selama ini ia idam-idamkan. Sikap Mouzza yang seru dan sehobi ini terasa begitu pas dan sesuai dengan kriteria pasangan impian di kepala Fardad.[span_31](start_span)[span_31](end_span)",
+                            "Mengetahui bahwa ada cewek sehobi di dekatnya membuat dinding pertahanan Fardad yang kaku perlahan-lahan mulai menunjukkan retakan pertamanya sejak ia terluka. Ia merasa bahwa Mouzza adalah sosok nyata yang bisa memahami dunianya yang dipenuhi oleh logika komputer dan kesenangan virtual yang sederhana. Candaan Mouzza yang nyambung dan pembawaannya yang seru membuat Fardad selalu menantikan momen latihan Pramuka setiap minggunya. Kehadiran Mouzza di lapangan Bantara sukses memberikan warna baru yang cerah di tengah rutinitas SMK-nya yang membosankan.[span_32](start_span)[span_32](end_span)",
+                            "Fardad mulai menyadari bahwa ketertarikannya pada Mouzza memiliki landasan yang jauh lebih kuat dibanding kekaguman polosnya pada Nazya di masa lalu. Bersama Mouzza, ada komunikasi dua arah yang berjalan dengan santai tanpa ada rasa canggung atau ketakutan akan diabaikan seperti dulu. Sikap Mouzza yang ramah dan terbuka membuat Fardad merasa diterima apa adanya sebagai seorang teman seperjuangan di organisasi Bantara. Tipe ideal yang selama ini hanya ada dalam bayangannya kini berdiri nyata di depannya, memakai seragam cokelat yang sama.[span_33](start_span)[span_33](end_span)",
+                            "Interaksi mereka di lapangan sering kali berlanjut menjadi obrolan ringan di selasar sekolah setelah kegiatan Pramuka selesai dilaksanakan sore hari. Mereka membahas banyak hal, mulai dari evaluasi kegiatan Bantara hingga topik seputar game dan update terbaru di platform Roblox yang mereka ketahui. Fardad merasa sangat nyaman bisa berbicara lepas dengan seorang cewek tanpa harus menyembunyikan jati dirinya sebagai seorang pencinta game. Kedekatan ini terasa begitu mengalir alami tanpa ada paksaan dari pihak mana pun.[span_34](start_span)[span_34](end_span)",
+                            "Pada akhirnya, Bab ini menjadi titik awal di mana Fardad mulai berani melirik kembali arti sebuah hubungan emosional dengan lawan jenisnya. Kehadiran Mouzza dengan segala sifat seru dan kesukaannya pada game telah berhasil meruntuhkan trauma masa lalu Fardad secara perlahan tapi pasti. Penegak Bantara ini tidak lagi hanya fokus pada barisan kode di komputer, melainkan juga pada senyuman seorang cewek yang berdiri di lapangan sekolah yang sama. Lembaran baru yang sesungguhnya telah dimulai di SMK Negeri 1 Bojong.[span_35](start_span)[span_35](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Bab 6", title: "Dunia Virtual yang Terasa Hangat",
+                        paragraphs: [
+                            "Kedekatan Fardad dan Mouzza tidak berhenti di lapangan sekolah saat mereka memakai seragam cokelat Pramuka Penegak Bantara saja setiap minggunya. Perlahan tapi pasti, interaksi yang seru di dunia nyata itu mulai merambah masuk ke dalam ruang digital yang menjadi zona nyaman bagi Fardad. Mengetahui bahwa mereka berdua sama-sama bermain Roblox, momen mabar atau main bareng pun akhirnya tercipta di antara jadwal kesibukan sekolah mereka yang padat. Namun, seperti pengalamannya dulu, Fardad tetaplah sosok yang ga terlalu sering mabar Roblox karena urusan tugas coding PPLG-nya yang menumpuk.[span_36](start_span)[span_36](end_span)",
+                            "Karena intensitasnya yang tidak terlalu sering itulah, setiap momen mabar virtual bareng Mouzza berubah menjadi sebuah keseruan yang teramat berkesan bagi Fardad. Ketika mereka akhirnya memiliki waktu luang yang sama di malam hari, dunia virtual Roblox yang biasanya terasa biasa saja mendadak berubah menjadi sangat hangat. Karakter virtual mereka menjelajahi berbagai macam mini-game, saling membantu menyelesaikan tantangan, dan melempar candaan lewat fitur chat game. Sifat Mouzza yang kompetitif namun tetap humoris saat bermain game membuat Fardad sering kali tertawa lepas di kamarnya sendirian.[span_37](start_span)[span_37](end_span)",
+                            "Keseruan mabar Roblox itu selalu sukses menjadi topik pembicaraan yang hangat keesokan harinya saat mereka bertemu di lingkungan SMK Negeri 1 Bojong. Mereka akan saling mengejek tentang siapa yang bermain lebih buruk atau merencanakan strategi baru untuk sesi mabar langka berikutnya di akhir pekan. Fardad merasa bahwa lewat dunia virtual inilah ia bisa melihat sisi lain dari Mouzza yang jauh lebih santai dan menggemaskan dibanding saat memimpin pasukan di Pramuka. Kehangatan digital ini perlahan-lahan mulai mengikis sisa-sisa dingin yang ditinggalkan oleh Nazya di masa lalu.[span_38](start_span)[span_38](end_span)",
+                            "Setelah sesi mabar selesai, interaksi mereka biasanya tidak langsung berhenti begitu saja melainkan berlanjut ke aplikasi pesan singkat hingga larut malam. Mereka akan mengobrol intens tentang banyak hal, mulai dari keluhan guru yang menyebalkan, kesulitan coding, hingga cerita-cerita pribadi yang mulai berani mereka bagikan satu sama lain. Fardad merasa sangat dihargai ketika Mouzza dengan antusias mendengarkan ceritanya tentang proyek pembuatan game kecil-kecilan yang sedang ia kerjakan untuk tugas sekolah. Sinyal perhatian yang hangat dan konsisten dari Mouzza membuat malam-malam Fardad tidak lagi terasa sepi dan hampa.[span_39](start_span)[span_39](end_span)",
+                            "Perbedaan respons antara Mouzza dan Nazya di dunia virtual terasa seperti bumi dan langit bagi Fardad yang pernah merasakan pahitnya diabaikan. Mouzza selalu memberikan timbal balik yang cepat, penuh dengan emotikon lucu, dan sering kali memulai obrolan terlebih dahulu jika Fardad sedang sibuk dengan tugas coding-nya. Perlakuan manis ini membuat Fardad merasa bahwa dirinya memiliki arti yang penting di dalam keseharian cewek yang menjadi tipe idealnya tersebut. Dunia virtual yang selama ini ia anggap kaku kini bertransformasi menjadi sebuah tempat yang penuh dengan harapan baru yang indah.[span_40](start_span)[span_40](end_span)",
+                            "Momen-momen mabar yang langka namun berkualitas itu berhasil membangun sebuah kemesraan emosional yang kuat di antara mereka berdua tanpa disadari. Fardad merasa bahwa ia telah menemukan belahan jiwanya yang hilang, seseorang yang tidak hanya berdiri di sampingnya di organisasi Pramuka tapi juga mabar dengannya di dunia digital. Rasa nyaman yang tercipta di balik layar kaca itu membuat Fardad mulai melupakan janjinya untuk tidak mudah jatuh cinta lagi di masa SMK. Kehangatan dari Mouzza terlalu kuat untuk ditolak oleh hatinya yang sudah lama merindukan kasih sayang.[span_41](start_span)[span_41](end_span)",
+                            "Bab tentang dunia virtual ini ditutup dengan perasaan bahagia yang meluap-luap di dalam dada Fardad setiap kali ia melihat ponselnya menyala. Ia merasa takdir akhirnya berpihak padanya setelah memberikan cobaan yang begitu berat di masa SMP dulu bersama tembok es Jakarta. Bersama Mouzza dan game Roblox kesukaan mereka, Fardad merasa siap untuk membawa hubungan ini ke tingkat yang lebih serius di dunia nyata. Harapan-harapan indah mulai tersusun rapi di kepalanya, menanti waktu yang tepat untuk dieksekusi dengan keberanian penuh.[span_42](start_span)[span_42](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Bab 7", title: "Detak yang Kembali Salah",
+                        paragraphs: [
+                            "Manusia adalah makhluk yang sangat mudah terbuai oleh rasa nyaman yang instan, dan Fardad tidak terkecuali dalam hukum alam yang satu ini. Hangatnya atensi, keseruan mabar Roblox yang berkesan, dan kedekatan yang konsisten dari Mouzza perlahan-lahan mulai meruntuhkan sisa-sisa benteng pertahanan terakhir di hatinya. Setiap kali notifikasi pesan khusus dari Mouzza muncul di layar ponselnya, ada debar halus yang kembali hadir memenuhi rongga dadanya dengan paksa. Sebuah detak jantung yang salah, detak jantung yang dulu ia janji akan ia matikan selamanya setelah cerita kelam di Jakarta berakhir patah.[span_43](start_span)[span_43](end_span)",
+                            "\"Mungkin ini saatnya gua benar-benar melangkah keluar dari bayang-bayang masa lalu yang mengurung gua,\" pikir Fardad suatu malam dengan penuh keyakinan. Ia memandangi langit-langit kamarnya yang sunyi setelah menutup obrolan panjang penuh tawa dengan Mouzza di telepon pintar miliknya. Ia mulai meyakinkan dirinya sendiri bahwa tidak adil bagi hidupnya jika ia terus menutup diri dari kebahagiaan hanya karena pernah gagal sekali di masa lalu. Baginya, Mouzza adalah perwujudan nyata dari kesempatan kedua yang dikirimkan oleh semesta untuk menyembuhkan luka lamanya.[span_44](start_span)[span_44](end_span)",
+                            "Dengan keyakinan baru yang membara itu, Fardad mulai mengubah total cara pandangnya dan cara bersikapnya terhadap Mouzza di sekolah maupun di organisasi. Ia tidak lagi menahan diri atau menyembunyikan perhatiannya; ia mulai berani menunjukkan tindakan-tindakan kecil yang lebih intens dan menjurus ke arah romantis. Harapan-harapan baru mulai tumbuh subur di kepalanya seperti tanaman yang disiram air segar setiap pagi, membangun skenario indah masa depan. Ia membayangkan bagaimana mereka berdua akan melewati sisa masa SMK di Bojong bersama-sama sebagai sepasang kekasih yang harmonis.[span_45](start_span)[span_45](end_span)",
+                            "Setiap momen pertemuan di lapangan Pramuka kini memiliki arti yang berbeda bagi Fardad yang sedang dimabuk asmara remaja yang polos ini. Ia akan memastikan penampilannya rapi, seragam Bantara-nya bersih, dan selalu berada di dekat Mouzza untuk memberikan bantuan apa pun yang cewek itu butuhkan. Fardad merasa bahwa seluruh usahanya kali ini pasti akan membuahkan hasil yang manis karena sinyal yang diberikan Mouzza selama ini sangatlah hijau dan terang. Detak jantung yang salah itu kini ia biarkan bergemuruh kencang tanpa ada niat untuk meredamnya sedikit pun.[span_46](start_span)[span_46](end_span)",
+                            "Teman-teman di tongkrongan SMK-nya pun mulai menyadari perubahan sikap Fardad yang menjadi lebih sering tersenyum dan bersemangat dalam menjalani hari-hari sekolahnya. Mereka sering kali menggoda Fardad ketika melihat Mouzza berjalan melewati kelas PPLG mereka sambil melambaikan tangan dengan ceria ke arah jendela lab komputer. Fardad hanya bisa tersipu malu, merasa bahwa kebahagiaan yang selama ini ia impikan akhirnya benar-benar berada di dalam genggaman tangannya yang erat. Harapan itu terasa begitu nyata dan dekat, tinggal selangkah lagi menuju peresmian hubungan mereka.[span_47](start_span)[span_47](end_span)",
+                            "Fardad mulai merencanakan sebuah momen spesial di luar kegiatan sekolah dan Pramuka untuk menyatakan perasaannya secara resmi kepada Mouzza yang sehobi dengannya. Ia ingin momen itu menjadi kenangan yang tak terlupakan, sebuah pembuktian bahwa perjuangannya kali ini tidak berakhir sia-sia seperti masa lalunya. Rasa percaya diri Fardad berada di titik tertinggi, didorong oleh setiap tawa dan kedekatan yang mereka lalui bersama di dunia nyata maupun virtual. Ia merasa siap untuk mempertaruhkan hatinya sekali lagi demi cewek tipe idealnya tersebut.[span_48](start_span)[span_48](end_span)",
+                            "Namun, di balik segala keindahan skenario yang ia susun, Fardad lupa bahwa detak jantung yang terlalu kencang sering kali membuat manusia abai terhadap tanda-tanda bahaya sekitar. Ia terlalu fokus pada rasa bahagianya sendiri hingga tidak menyadari adanya perubahan kecil dalam atmosfer hubungan mereka yang mulai terjadi perlahan. Bab ini diakhiri dengan Fardad yang terlelap dalam mimpi indahnya, tanpa tahu bahwa esok hari akan membawa sebuah kejutan yang akan membalikkan dunianya kembali. Detak yang salah itu tetap bergemuruh di dalam tidurnya yang tenang.[span_49](start_span)[span_49](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Bab 8", title: "Retak yang Tak Bersuara",
+                        paragraphs: [
+                            "Namun, kehidupan di dunia nyata sering kali memiliki selera humor yang teramat kejam bagi hati seorang remaja yang baru saja mencoba untuk percaya kembali. Tepat ketika Fardad sudah menaruh seluruh harapan hidupnya pada lembaran baru bersama Mouzza, ia mulai merasakan ada sesuatu yang bergeser secara drastis dalam hubungan mereka. Sinyal-sinyal hangat yang biasanya ia terima setiap hari lewat pesan singkat perlahan-lahan mulai meredup dan mendingin tanpa ada alasan yang jelas sama sekali. Pesan-pesan Fardad yang dulu selalu dibalas cepat, kini sering kali dibiarkan menggantung berjam-jam tanpa ada kejelasan respons.[span_50](start_span)[span_50](end_span)",
+                            "Perubahan sikap Mouzza ini terjadi begitu mendadak, membuat Fardad merasa seolah-olah dilemparkan dari puncak gunung tinggi langsung ke dalam jurang yang dalam. Saat mereka bertemu di lapangan Pramuka untuk latihan rutin Bantara, Mouzza tidak lagi menyapanya dengan senyuman ceria yang biasa menghangatkan hati Fardad. Cewek itu memilih untuk menjaga jarak yang jauh, berbicara seperlunya hanya untuk urusan organisasi, dan menghindari kontak mata langsung dengan Fardad. Retak itu mulai terjadi di dalam hubungan mereka, sebuah retakan yang tidak bersuara namun sangat menghancurkan mental Fardad.[span_51](start_span)[span_51](end_span)",
+                            "Rasa sakit hati yang teramat sangat mulai merayap masuk memenuhi dada Fardad, merusak seluruh ketenangan yang sudah susah payah ia bangun selama di Bojong. Ia mencoba mencari tahu apa kesalahan yang telah ia perbuat, memeriksa kembali barisan pesan chat mereka, mencari tahu apakah ada kata-katanya yang menyinggung perasaan Mouzza. Namun, ia tidak menemukan jawaban apa pun; semuanya tampak normal hingga hari di mana Mouzza memutuskan untuk berubah menjadi sosok yang dingin. Ketidakpastian ini menyiksa batin Fardad jauh lebih kejam daripada sebuah penolakan yang diucapkan secara langsung di depan muka.[span_52](start_span)[span_52](end_span)",
+                            "Momen mabar Roblox yang biasanya menjadi pelarian seru mereka kini benar-benar hilang dari jadwal mingguan mereka tanpa ada kata pamit dari Mouzza. Akun virtual Mouzza selalu terlihat offline atau sedang bermain dalam mode privat yang tidak bisa dimasuki oleh karakter Fardad lagi seperti dulu kala. Fardad hanya bisa memandangi daftar pertemanan dengan rasa sesak yang luar biasa, menyadari bahwa ruang digital yang dulu hangat kini telah berubah menjadi dingin membeku. Sakit hati itu terasa begitu nyata, menusuk-menusuk dadanya setiap kali ia mengingat keseruan yang pernah mereka lalui bersama.[span_53](start_span)[span_53](end_span)",
+                            "Fardad mencoba memberanikan diri untuk bertanya langsung lewat pesan singkat mengenai perubahan sikap Mouzza yang mendadak ini demi mendapatkan sebuah kejelasan status. Namun, respons yang ia mendapatkan hanyalah jawaban-jawaban pendek yang formal dan berjarak, seolah-olah semua kedekatan intens yang mereka bangun berbulan-bulan lalu tidak pernah ada artinya. Mouzza mendirikan sebuah tembok pembatas yang sangat tebal di antara mereka, mengurung Fardad dalam ruang penuh tanda tanya dan rasa kecewa yang mendalam. Harapan indah tentang masa depan di SMK Bojong hancur berkeping-keping di depan matanya sendiri.[span_54](start_span)[span_54](end_span)",
+                            "Sakit hati ini terasa berbeda dan jauh lebih menyakitkan jika dibandingkan dengan apa yang ia rasakan saat ditolak oleh Nazya di masa SMP dulu. Bersama Nazya, Fardad sejak awal sadar bahwa ia bergerak dalam diam tanpa ada kepastian respons yang hangat dari sang target cinta. Namun bersama Mouzza, ia pernah dibawa terbang tinggi ke langit kenyamanan, diberikan harapan yang nyata, sebelum akhirnya dijatuhkan tanpa ada penjelasan apa pun. Retak yang tak bersuara ini benar-benar menghancurkan sisa rasa percaya diri yang dimiliki oleh remaja anak PPLG ini.[span_55](start_span)[span_55](end_span)",
+                            "Hari-hari sekolah di SMK Negeri 1 Bojong berubah menjadi siksaan harian bagi Fardad yang harus terus melihat sosok Mouzza di lingkungan yang sama setiap waktu. Ia harus berpura-pura kuat di depan teman-teman jurusannya, menyembunyikan mata lelahnya di balik layar monitor komputer saat jam pelajaran coding berlangsung. Bab ini ditutup dengan Fardad yang merenung di dalam kamarnya yang gelap, ditemani rasa sakit hati yang terus menggerogoti jiwanya tanpa ampun. Retakan di hatinya kini telah pecah, menyisakan puing-puing kebahagiaan yang telah sirna ditelan dinginnya sikap Mouzza.[span_56](start_span)[span_56](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Bab 9", title: "Dejavu di Koridor Sekolah",
+                        paragraphs: [
+                            "Rasa sesak yang teramat familier mendadak menghantam dada Fardad dengan sangat keras suatu siang saat ia berjalan di koridor SMK Negeri 1 Bojong yang ramai. Ia memperhatikan dari kejauhan sosok Mouzza yang sedang berjalan berlawanan arah dengannya bersama teman-teman organisasi Pramuka lainnya dengan wajah yang datar. Saat langkah mereka berpapasan di tengah koridor, Mouzza hanya memberikan sebuah anggukan kepala yang sangat dingin tanpa ada sedikit pun senyuman di wajahnya. Momen singkat itu melempar ingatan Fardad kembali ke masa-masa pahitnya di Jakarta, menciptakan sebuah dejavu ngeri yang menakutkan batinnya.[span_57](start_span)[span_57](end_span)",
+                            "Suasana dingin ini, jarak yang tiba-tiba membentang luas tanpa alasan, dan penolakan yang membisu ini adalah tembok es yang sama persis dengan yang pernah ia hadapi dulu di depan Nazya. Ketakutan terbesar Fardad selama hidupnya kini benar-benar menjadi kenyataan: ia kembali terjebak dalam pola cerita kegagalan cinta remaja yang sama persis urutannya. Perasaan bimbang, bingung, dan sesak yang dulu ia kira sudah berhasil dikubur dalam-dalam di lab komputer PPLG, kini bangkit kembali dengan kekuatan penuh merusak harinya.[span_58](start_span)[span_58](end_span)",
+                            "Perang batin yang hebat berkecamuk di dalam kepala Fardad, merusak seluruh logika berpikirnya yang biasa terstruktur rapi karena coding pemrograman harian. Ia mulai mempertanyakan apa yang salah dengan dirinya sebagai seorang cowok, mengapa setiap kali ia mencoba mengumpulkan keberanian untuk membuka hati, hasilnya selalu sama berakhir tragis. Apakah dirinya ditakdirkan hanya untuk menjadi batu lompatan atau penonton dalam cerita kebahagiaan orang lain di dunia ini tanpa pernah bisa merasakannya sendiri. Pertanyaan-pertanyaan destruktif itu terus berputar-putar di kepalanya, membuat fokus belajarnya di sekolah hancur berantakan tanpa sisa.[span_59](start_span)[span_59](end_span)",
+                            "Konsentrasinya pada barisan kode pemrograman di lab komputer benar-benar buyar; ia sering kali salah mengetik sintaks atau melewatkan instruksi penting dari guru jurusan PPLG-nya. Teman-teman sekelasnya mulai menyadari perubahan drastis ini, melihat Fardad yang kembali menjadi sosok pendiam yang murung dan selalu menatap kosong ke arah layar monitor. Dejavu ini terasa seperti sebuah kutukan yang terus mengikutinya kemana pun ia pergi melangkah mencari tempat baru untuk hidup tenang. Tembok penolakan di Bojong ini terasa sama tingginya dengan tembok es yang ada di Jakarta dulu.[span_60](start_span)[span_60](end_span)",
+                            "Fardad merasa dikhianati oleh harapannya sendiri yang terlalu mudah percaya pada keramahan dan keseruan mabar virtual yang semu di platform game online. Ia menyadari bahwa kesamaan hobi bermain Roblox tidak menjamin seseorang akan menetap dan menjaga perasaannya dengan tulus di dunia nyata yang penuh drama ini. Tipe ideal yang ia banggakan kini berubah menjadi sumber rasa sakit terbesar yang harus ia hadapi di koridor sekolah setiap harinya tanpa bisa menghindar. Perasaan dejavu ini benar-benar menguras seluruh energi kehidupan yang tersisa di dalam tubuh remaja pendiam ini.[span_61](start_span)[span_61](end_span)",
+                            "Setiap sudut SMK Negeri 1 Bojong yang dulu terasa menenangkan kini berubah menjadi pengingat akan kegagalannya yang kedua dalam hal asmara remaja sekolah. Lapangan upacara tempat mereka latihan Bantara, selasar tempat mereka mengobrol hangat, hingga ruang lab komputer kini terasa penuh dengan bayangan kekecewaan yang mendalam. Fardad merasa lelah harus terus berpura-pura tidak terjadi apa-apa saat berhadapan dengan lingkungan organisasi Pramuka yang menuntut profesionalitas tinggi. Tembok pembatas yang dibangun Mouzza telah mengunci rapat-rapat pintu keluar dari labirin penderitaan Fardad kali ini.[span_62](start_span)[span_62](end_span)",
+                            "Bab ini berakhir dengan Fardad yang berdiri terpaku di ujung koridor sekolah, memandangi punggung Mouzza yang perlahan menghilang di belokan tangga lantai dua. Tidak ada air mata yang jatuh, hanya ada helaan napas yang teramat berat keluar dari mulutnya yang membisu menahan perih batin. Ia sadar bahwa cerita indahnya di Bojong telah resmi berakhir di tempat yang sama dengan tempat ceritanya dimulai dulu. Dejavu di koridor sekolah ini sukses mengembalikan Fardad ke titik nol kehidupan emosionalnya yang hampa dan dingin tanpa harapan lagi.[span_63](start_span)[span_63](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Bab 10", title: "Hujan, Selasar, dan Selesai",
+                        paragraphs: [
+                            "Sore itu, langit di atas SMK Negeri 1 Bojong mendadak berubah warna menjadi abu-abu pekat yang sangat gelap, sebelum akhirnya menumpahkan hujan deras membasahi bumi. Fardad memilih untuk tidak langsung pulang ke rumah setelah bel akhir pelajaran berbunyi; ia berjalan pelan menuju selasar sekolah yang sepi dari aktivitas murid lain. Ia duduk menyendiri di atas lantai semen yang dingin, memandangi rintik air hujan yang menghapus sisa-sisa jejak kaki di atas tanah lapangan upacara Pramuka. Suara gemuruh hujan deras seolah menjadi pelindung yang mengisolasi dirinya dari seluruh keramaian dunia luar yang melelahkan hatinya.[span_64](start_span)[span_64](end_span)",
+                            "Di dalam kesendirian di selasar sekolah yang dingin itu, Fardad anehnya tidak merasakan amarah yang meledak-ledak atau keinginan untuk menangis histeris meratapi nasib buruknya. Yang tersisa di dalam lubuk hatinya hanyalah sebuah keheningan yang teramat sunyi dan rasa lelah yang mendalam setelah melewati dua badai asmara remaja yang gagal. Ia mulai memutar kembali seluruh lembaran ingatan dalam hidupnya dari awal—mengingat sosok Nazya dengan segala ketenangannya di Jakarta serta momen mabar Roblox yang langka namun membekas di kepala.[span_65](start_span)[span_65](end_span)",
+                            "Pikirannya kemudian beralih memikirkan sosok Mouzza dengan segala keseruan sifatnya di Bojong, seragam Bantara-nya, dan kehangatan mabar virtual mereka yang ternyata juga berakhir tragis membentur tembok yang sama. Dua cewek yang berbeda kepribadian, dua latar belakang lingkungan tempat yang kontras, namun anehnya membawa dirinya pada satu titik akhir kesimpulan yang sama persis: kegagalan dalam memiliki. Fardad menyadari bahwa takdir seolah senang mempermainkan perasaannya, membawanya terbang tinggi ke awan kebahagiaan sebelum akhirnya dijatuhkan tanpa ampun ke tanah semen selasar ini.[span_66](start_span)[span_66](end_span)",
+                            "Namun, di tengah dinginnya angin sore yang membawa tempias air hujan membasahi wajahnya, sebuah pemikiran baru yang lebih dewasa perlahan-lahan mulai terbit di kepala Fardad. Ia menyadari dengan lapang dada bahwa perjalanan panjang yang penuh dengan luka penolakan ini tidaklah sepenuhnya sia-sia bagi proses pendewasaan karakternya. Lewat Nazya di masa SMP dulu, ia telah belajar banyak tentang arti sebuah kesetiaan sejati dan bagaimana cara memperjuangkan sebuah perasaan tulus dalam diam yang lama. Lewat Mouzza di masa SMK Bojong ini, ia belajar tentang keberanian untuk bangkit kembali menurunkan ego, membuka hati, dan mengenali tipe ideal diri sendiri.[span_67](start_span)[span_67](end_span)",
+                            "Kegagalan-kegagalan beruntun ini bukanlah sebuah tanda otentik bahwa dirinya adalah cowok yang tidak berharga atau tidak pantas untuk dicintai oleh siapa pun di dunia nyata ini. Ini adalah sebuah proses tempaan keras dari semesta yang memaksanya untuk tumbuh menjadi pribadi yang jauh lebih kuat, mandiri, dan logis dalam menyikapi ekspektasi hubungan manusia. Fardad menarik napas dalam-dalam, merasakan udara dingin sore hari mengisi penuh rongga dadanya, lalu mengembuskannya perlahan bersamaan dengan hilangnya rasa sesak yang mengganjal.[span_68](start_span)[span_68](end_span)",
+                            "Ia tersenyum tipis, sebuah senyuman tulus dan jujur yang akhirnya ia tujukan khusus untuk menghargai perjuangan dirinya sendiri selama bertahun-tahun yang melelahkan ini. Cerita kehidupannya mungkin tidak memiliki akhir yang indah dan manis seperti yang sering tertulis di dalam novel-novel romansa fiksi remaja sekolah pada umumnya. Namun, Fardad tahu bahwa ini adalah akhir cerita yang paling ia butuhkan saat ini demi bisa selesai dengan urusan masa lalu dan berdamai dengan ekspektasi hatinya sendiri. Ia telah berhasil menerima kenyataan pahit bahwa tidak semua perasaan indah yang tumbuh di dalam dada harus memiliki akhir cerita tentang kepemilikan nyata.[span_69](start_span)[span_69](end_span)",
+                            "Fardad bangkit berdiri dari lantai semen selasar, merapikan tas sekolahnya yang berisi laptop dan buku coding PPLG, lalu melangkah keluar menembus rintik hujan sore dengan mantap. Ia meninggalkan selasar SMK Negeri 1 Bojong dengan perasaan yang jauh lebih lapang, bersih dari segala dendam atau rasa sakit hati yang melekat dulu. Novel kehidupannya tentang Nazya dan Mouzza telah resmi selesai ditulis dengan tinta pendewasaan yang berharga untuk masa depannya yang cerah. Fardad berjalan maju ke depan, siap menyongsong hari esok dengan keyakinan penuh bahwa dirinya akan baik-baik saja menghadapi petualangan hidup selanjutnya.[span_70](start_span)[span_70](end_span)"
+                        ]
+                    }
+                ]
+            },
+            en: {
+                chapters: [
+                    {
+                        num: "Chapter 1", title: "A Stranger Amidst Tall Buildings",
+                        paragraphs: [
+                            "Jakarta never sleeps, and for Fardad, this city was simply too loud for someone who only craved tranquility in his daily life. The roar of vehicle engines echoing on the paved roads felt like a constant deafening background noise since his first day setting foot in this dense capital.[span_71](start_span)[span_71](end_span)",
+                            "Every morning, Fardad sat in the back row of his classroom, looking at the shadow of the trees outside the window moving slowly blown by the gentle breeze. He set a simple target in his head: arrive on time, listen to the teacher's explanations, do the assignments, then go home.[span_72](start_span)[span_72](end_span)",
+                            "The girl was named Nazya, a figure who would later become part of a long memory difficult to erase from Fardad's head. Amidst the hustle and bustle of the classroom filled with loud laughter and shouts of other children, Nazya brought a different and soothing atmosphere.[span_73](start_span)[span_73](end_span)",
+                            "The admiration came uninvited, slipping between the stacks of mathematics notebooks and boring school assignment sheets every day. Since that day, Fardad's perspective on the classroom changed completely; his eyes now had a single focal point always sought secretly.[span_74](start_span)[span_74](end_span)",
+                            "Fardad realized that liking someone silently in a new environment like Jakarta was an incredibly heavy challenge to face. He did not have the courage to even say hello or sit near her, choosing to remain in the back row as a loyal spectator in the room.[span_75](start_span)[span_75](end_span)",
+                            "However, Jakarta remained Jakarta with all its fast dynamics, making Fardad often anxious if his position as a shadow would shift. He was afraid that one day his existence would be discovered or make Nazya feel uncomfortable if he acted too far from her.[span_76](start_span)[span_76](end_span)",
+                            "Ultimately, the first Chapter of his life in Jakarta closed with a feeling of admiration that was never directly conveyed to the owner of the name. Fardad remained the quiet new kid, and Nazya remained the unreachable calm figure in the middle of the class.[span_77](start_span)[span_77](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Chapter 2", title: "A Square Box and Scarce Signals",
+                        paragraphs: [
+                            "Keeping feelings alone in adolescence is the most subtle form of torture for Fardad's mind which always craved peace. Their relationship walked on a thin line between classmates who occasionally exchanged stationery and two strangers who happened to share the same space.[span_78](start_span)[span_78](end_span)",
+                            "This is where Fardad found that they had one small thing in common, which was both having an account on an online gaming platform called Roblox. Knowing that, Fardad's heart beat fast, feeling that this was a small bridge that could connect their worlds.[span_79](start_span)[span_79](end_span)",
+                            "The moments of playing Roblox together with Nazya could be counted on one hand in a matter of months, making it a major event always awaited by Fardad. When the internet signal brought their virtual characters together in the game, Fardad felt the calmness he usually saw in class now moved into a simple game chat room.[span_80](start_span)[span_80](end_span)",
+                            "However, that pleasant phase did not last long because a bigger storm came that no one could avoid, namely school graduation. After letting go of the junior high school uniform, they both continued their education to different levels, making the physical distance stretch wide.[span_81](start_span)[span_81](end_span)",
+                            "Days turned into months, and months piled into years without a single greeting crossing Fardad's phone or computer screen which began to gather dust. Nazya seemed to vanish swallowed by the vast city of Jakarta, leaving Fardad in an floating uncertainty.[span_82](start_span)[span_82](end_span)",
+                            "The memory of those rare gaming moments actually became stronger when distance separated them completely in the real world. Fardad often logged into the game just to see Nazya's account name, hoping for a miracle where her status turned online again.[span_83](start_span)[span_83](end_span)",
+                            "This phase taught Fardad that technology also has limits in bringing two hearts together that were not destined to be together from the start. The scarce signals and infrequent gaming now transformed into sweet yet bitter memories in his head.[span_84](start_span)[span_84](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Chapter 3", title: "Bravery That Ended Up Cold",
+                        paragraphs: [
+                            "There is a point where curiosity and the suffocation of bottling up feelings become far more painful than the fear of a real rejection. After years of being trapped in an uncertainty he created himself, Fardad finally reached the maximum limit of his mental defense as a guy.[span_85](start_span)[span_85](end_span)",
+                            "The moment of confession or confessing did not just happen once in Fardad's life, but was a repeated struggle that drained all his emotions. He gathered his courage many times, trying to collapse the long-standing distance that had already stretched firmly between their two lives.[span_86](start_span)[span_86](end_span)",
+                            "However, the high hopes he hung on his bedroom ceiling had to clash with the very harsh and heart-piercing reality. The response he received from Nazya never matched the beautiful scenarios he often built in his most beautiful dreams.[span_87](start_span)[span_87](end_span)",
+                            "Each implicit rejection from Nazya's short and rigid answers left a new painful scratch on Fardad's fragile heart. There were no angry shouts or exploding teenage dramas between them; just a silent rejection that killed all hope.[span_88](start_span)[span_88](end_span)",
+                            "The suffocating feeling made Fardad temporarily question his decision to be brave and honest about what he had been feeling all this time. He felt foolish for having invested time and emotion in a figure who did not even glance at him. The ice wall was too high to climb.[span_89](start_span)[span_89](end_span)",
+                            "With the remains of wounded pride and broken feelings, Fardad slowly began to learn to pull back his steps. He realized that forcing an unrequited feeling would only make him look more miserable in the eyes of others and himself.[span_90](start_span)[span_90](end_span)",
+                            "The nights after that incident were spent by Fardad reflecting on the true meaning of rejection in a human relationship. He looked at the chat room which was now silent, promising himself never to beg for attention again from the same person.[span_91](start_span)[span_91](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Chapter 4", title: "A New Code at Bojong Vocational School",
+                        paragraphs: [
+                            "The transition of status from a junior high student to a vocational high school student brought a major change eagerly awaited in Fardad's broken life. He chose to continue his education at SMK Negeri 1 Bojong, a place he hoped could be a new sanctuary to heal his old wounds.[span_92](start_span)[span_92](end_span)",
+                            "For him, the syntax of Python, HTML, CSS, and C++ logic was far easier to understand and predict than the complexity of human feelings. Programming code has definite rules; if there is an error, he only needs to find which line is wrong and fix it so the program runs smoothly.[span_93](start_span)[span_93](end_span)",
+                            "When his head began to ache thinking about errors in the lines of code he composed until late at night, he felt it was a soothing escape. Mind about Jakarta, the dark past, and the cold rejection from Nazya slowly began to be displaced by the algorithmic logic that demanded full focus.[span_94](start_span)[span_94](end_span)",
+                            "Every day was spent in the cold computer lab with his new friends who shared the same interest in technology and game development. Fardad felt his life now had a clearer and more directed goal for his own future as a programmer.[span_95](start_span)[span_95](end_span)",
+                            "However, in between typing code, occasionally shadows of the past still liked to cross his mind briefly like a bug in the system. Fardad quickly brushed it off, pressed the delete button in his head, and refocused on the lines of syntax on his screen.[span_96](start_span)[span_96](end_span)",
+                            "His adaptation process in Bojong went very well, restoring the self-confidence that had been lost due to the repeated rejections he received. Cool classmates and a supportive environment made Fardad feel valued as an individual who has great potential.[span_97](start_span)[span_97](end_span)",
+                            "At the end of the story, this early chapter at SMK Negeri 1 Bojong successfully formed Fardad's new character, who is more logical and structured in thinking. He felt his escape into the world of coding was the best decision he had ever taken in his life.[span_98](start_span)[span_98](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Chapter 5", title: "Bantara and the Real Ideal Type",
+                        paragraphs: [
+                            "In addition to the computer lab filled with electronic devices and programming code, Fardad's life at SMK Negeri 1 Bojong was also colored by outdoor activities. His dedication to the Scouting organization brought him to the rank of Penegak Bantara, a new responsibility.[span_99](start_span)[span_99](end_span)",
+                            "Mouzza was a fellow member of the Scout Penegak Bantara who had a very active, cheerful personality, and full of positive energy. Far different from Nazya's calmness which was always distant and hard to reach, Mouzza's presence felt very real and directly entered Fardad's daily circle.[span_100](start_span)[span_100](end_span)",
+                            "One thing that truly surprised and interested Fardad was when he found out that Mouzza also had a great interest in the world of gaming. More specifically, Mouzza turned out to really like playing Roblox, a fact that instantly made Fardad's heart beat faster than usual.[span_101](start_span)[span_101](end_span)",
+                            "Knowing that there was a girl with the same hobby near him made Fardad's rigid defense wall slowly show its first crack since he was hurt. He felt that Mouzza was a real figure who could understand his world filled with computer logic and simple virtual fun.[span_102](start_span)[span_102](end_span)",
+                            "Fardad began to realize that his interest in Mouzza had a much stronger foundation than his innocent admiration for Nazya in the past. With Mouzza, there was a two-way communication that went smoothly without any awkwardness or fear of being ignored like before.[span_103](start_span)[span_103](end_span)",
+                            "Their interactions in the field often continued into light conversations in the school hallway after the Scout activities were finished in the afternoon. They discussed many things, from evaluating Bantara activities to topics about games and the latest updates on the Roblox platform.[span_104](start_span)[span_104](end_span)",
+                            "Ultimately, this Chapter became the starting point where Fardad began to dare to look back at the meaning of an emotional relationship with the opposite sex. Mouzza's presence with all her exciting traits and love for gaming had succeeded in breaking down Fardad's past trauma.[span_105](start_span)[span_105](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Chapter 6", title: "A Virtual World That Felt Warm",
+                        paragraphs: [
+                            "Fardad and Mouzza's closeness did not stop at the school field when they wore the brown Scout Penegak Bantara uniforms every week. Slowly but surely, the exciting interaction in the real world began to spread into the digital space which became a comfort zone for Fardad.[span_106](start_span)[span_106](end_span)",
+                            "Because of its low frequency, every moment of virtual gaming together with Mouzza transformed into a very memorable excitement for Fardad. When they finally had the same free time at night, the virtual world of Roblox, which usually felt ordinary, suddenly turned very warm.[span_107](start_span)[span_107](end_span)",
+                            "The excitement of playing Roblox together was always successful in becoming a warm topic of conversation the next day when they met at school. They would tease each other about who played worse or plan a new strategy for the next rare gaming session on the weekend.[span_108](start_span)[span_108](end_span)",
+                            "After the gaming session ended, their interaction usually did not stop immediately but continued to text messages until late at night. They would talk intensely about many things, from complaints about annoying teachers, coding difficulties, to personal stories.[span_109](start_span)[span_109](end_span)",
+                            "The difference in response between Mouzza and Nazya in the virtual world felt like earth and sky for Fardad who had felt the bitterness of being ignored. Mouzza always gave quick feedback, full of cute emoticons, and often started conversations first.[span_110](start_span)[span_110](end_span)",
+                            "Those rare but quality gaming moments successfully built a strong emotional intimacy between them without realizing it. Fardad felt that he had found his missing soulmate, someone who not only stood beside him in the Scout organization but also played games with him.[span_111](start_span)[span_111](end_span)",
+                            "The chapter on this virtual world closed with a feeling of overwhelming happiness inside Fardad's chest every time he saw his phone light up. He felt destiny was finally on his side after giving such a heavy trial in his junior high school days with the ice wall of Jakarta.[span_112](start_span)[span_112](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Chapter 7", title: "The Heartbeat That Went Wrong Again",
+                        paragraphs: [
+                            "Humans are creatures that are very easily lulled by instant comfort, and Fardad was no exception to this law of nature. The warmth of attention, the memorable Roblox gaming sessions, and the consistent closeness from Mouzza slowly began to break down the last remnants of defense.[span_113](start_span)[span_113](end_span)",
+                            "\"Maybe this is the time for me to truly step out of the shadows of the past that imprison me,\" Fardad thought one night with full conviction. He looked at his quiet bedroom ceiling after closing a long conversation full of laughter with Mouzza on his smartphone.[span_114](start_span)[span_114](end_span)",
+                            "With that burning new conviction, Fardad began to completely change his perspective and his attitude towards Mouzza at school and in the organization. He no longer held back or hid his attention; he began to dare to show small actions that were more intense and romantic.[span_115](start_span)[span_115](end_span)",
+                            "Every moment of meeting on the Scout field now had a different meaning for Fardad who was intoxicated by this innocent teenage school romance. He would make sure his appearance was neat, his Bantara uniform was clean, and always be near Mouzza to provide any help.[span_116](start_span)[span_116](end_span)",
+                            "Friends at his school hangout also began to notice the change in Fardad's attitude, becoming more frequent in smiling and enthusiastic in undergoing school days. They often teased Fardad when they saw Mouzza walking past their PPLG class while waving cheerfully.[span_117](start_span)[span_117](end_span)",
+                            "Fardad began planning a special moment outside of school and Scout activities to officially declare his feelings to Mouzza who shared his hobby. He wanted the moment to be an unforgettable memory, a proof that his struggle this time did not end in vain like his past.[span_118](start_span)[span_118](end_span)",
+                            "However, behind all the beauty of the scenario he composed, Fardad forgot that a heartbeat that is too fast often makes humans ignore the danger signs. He was too focused on his own happiness to realize a small change in the atmosphere. The wrong beat kept thumping.[span_119](start_span)[span_119](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Chapter 8", title: "The Soundless Crack",
+                        paragraphs: [
+                            "However, life in the real world often has an incredibly cruel sense of humor for the heart of a teenager who just tried to believe again. Just when Fardad had placed all his life hopes on a new page with Mouzza, he began to feel something shift drastically in their relationship.[span_120](start_span)[span_120](end_span)",
+                            "This sudden change in Mouzza's attitude happened so unexpectedly, making Fardad feel as if he was thrown from the peak of a high mountain directly into a deep ravine. When they met on the Scout field for regular Bantara practice, Mouzza no longer greeted him with a cheerful smile.[span_121](start_span)[span_121](end_span)",
+                            "An intense heartache began to creep in, filling Fardad's chest and ruining all the peace he had painstakingly built while in Bojong. He tried to find out what mistake he had made, checking their chat history, wondering if any of his words offended Mouzza's feelings.[span_122](start_span)[span_122](end_span)",
+                            "The Roblox gaming moments that used to be their fun escape were now completely gone from their weekly schedule without a word of goodbye from Mouzza. Mouzza's virtual account always appeared offline or was playing in private mode that Fardad's character could no longer enter.[span_123](start_span)[span_123](end_span)",
+                            "Fardad tried to brace himself to ask directly via text message about this sudden change in Mouzza's attitude to get a clarity of status. However, the response he got was only short, formal, and distant answers, as if all the closeness they built meant nothing.[span_124](start_span)[span_124](end_span)",
+                            "This heartache felt different and far more painful compared to what he felt when rejected by Nazya in his junior high school days. With Nazya, Fardad from the start was aware that he moved in silence without any certainty of a warm response from the target of his love.[span_125](start_span)[span_125](end_span)",
+                            "School days at SMK Negeri 1 Bojong turned into a daily torture for Fardad who had to keep seeing Mouzza's figure in the same environment every time. He had to pretend to be strong in front of his classmates, hiding his tired eyes behind the computer monitor.[span_126](start_span)[span_126](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Chapter 9", title: "Deja Vu in the School Corridor",
+                        paragraphs: [
+                            "An incredibly familiar suffocating feeling suddenly hit Fardad's chest very hard one afternoon as he walked in the crowded corridor of SMK Negeri 1 Bojong. He noticed from a distance Mouzza's figure walking in the opposite direction with a flat face. As they passed, she just gave a cold nod.[span_127](start_span)[span_127](end_span)",
+                            "This cold atmosphere, the distance that suddenly stretched wide without reason, and this silent rejection was exactly the same ice wall he faced in front of Nazya. Fardad's greatest fear in life had now truly come true: he was trapped in the exact same pattern of teenage love failure.[span_128](start_span)[span_128](end_span)",
+                            "A fierce internal war raged inside Fardad's head, ruining all his logical thinking that was usually neatly structured due to daily programming coding. He began to question what was wrong with him as a guy, why every time he tried to gather courage to open his heart, it ended tragically.[span_129](start_span)[span_129](end_span)",
+                            "His concentration on the lines of programming code in the computer lab was completely shattered; he often mistyped syntax or missed important instructions. Classmates began to notice this drastic change, seeing Fardad returning to a quiet, gloomy figure staring blankly at the screen.[span_130](start_span)[span_130](end_span)",
+                            "Fardad felt betrayed by his own hopes that too easily believed in the friendliness and excitement of virtual gaming on the online gaming platform. He realized that a shared hobby of playing Roblox did not guarantee someone would stay and guard his feelings sincerely in this real world.[span_131](start_span)[span_131](end_span)",
+                            "Every corner of SMK Negeri 1 Bojong that used to feel soothing now turned into a reminder of his second failure in school romance. The assembly field where they practiced Bantara, the hallway where they talked warmly, even the computer lab now felt full of deep disappointment.[span_132](start_span)[span_132](end_span)",
+                            "This chapter ended with Fardad standing frozen at the end of the school corridor, watching Mouzza's back slowly disappear at the turn of the stairs. There were no tears falling, only an incredibly heavy sigh escaping his mouth. The deja vu in the school corridor successfully returned Fardad to square one.[span_133](start_span)[span_133](end_span)"
+                        ]
+                    },
+                    {
+                        num: "Chapter 10", title: "Rain, the Hallway, and It's Over",
+                        paragraphs: [
+                            "That afternoon, the sky above SMK Negeri 1 Bojong suddenly turned into a very dark gray color, before finally pouring heavy rain soaking the earth. Fardad chose not to go home immediately after the final bell rang; he walked slowly towards the quiet school hallway.[span_134](start_span)[span_134](end_span)",
+                            "In that solitude in the cold school hallway, Fardad strangely did not feel exploding anger or a hysterical desire to cry over his bad luck. What was left in the depths of his heart was only an incredibly quiet stillness and a deep exhaustion after passing two failed teenage storms.[span_135](start_span)[span_135](end_span)",
+                            "His mind then shifted to thinking about Mouzza with all her exciting traits in Bojong, her Bantara uniform, and their warm virtual gaming which also ended tragically. Two different girls, two contrasting environments, yet strangely bringing him to the exact same final conclusion: failure in possessing.[span_136](start_span)[span_136](end_span)",
+                            "However, amidst the cold afternoon wind, a new and more mature thought slowly began to dawn on Fardad's head. He realized with an open heart that this long journey full of rejection wounds was not entirely in vain for the process of maturing his character.[span_137](start_span)[span_137](end_span)",
+                            "These repeated failures were not an authentic sign that he was a worthless guy or did not deserve to be loved by anyone in this real world. This was a hard tempering process from the universe that forced him to grow into a much stronger, independent, and logical person.[span_138](start_span)[span_138](end_span)",
+                            "He smiled faintly, a sincere and honest smile that he finally directed specifically to appreciate his own struggle over these exhausting years. He had successfully accepted the bitter reality that not all beautiful feelings that grow inside the chest must have a final story about real possession.[span_139](start_span)[span_139](end_span)",
+                            "Fardad stood up from the cement floor of the hallway, packed his school bag containing his laptop and PPLG coding books, and stepped out through the afternoon rain securely. He left the hallway of SMK Negeri 1 Bojong with a much more open feeling, ready to face tomorrow with full confidence.[span_140](start_span)[span_140](end_span)"
+                        ]
+                    }
+                ]
+            }
+        };
+
+        let currentLang = 'id';
+        let currentIdx = -1;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMenu();
+            showWelcome();
+        });
+
+        function renderMenu() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.innerHTML = '';
+            const list = novelData[currentLang].chapters;
+            
+            for(let i=0; i<10; i++) {
+                let data = list[i];
+                const li = document.createElement('li');
+                li.className = `chap-item ${i === currentIdx ? 'active' : ''}`;
+                li.setAttribute('onclick', `loadChap(${i})`);
+                li.innerHTML = `<div class="c-num">${data.num}</div><div class="c-title">${data.title}</div>`;
+                sidebar.appendChild(li);
+            }
+        }
+
+        function showWelcome() {
+            currentIdx = -1;
+            document.getElementById('welcome').style.display = 'flex';
+            document.getElementById('reader').style.display = 'none';
+            document.querySelectorAll('.chap-item').forEach(el => el.classList.remove('active'));
+            
+            if(currentLang === 'id') {
+                document.getElementById('wTitle').innerText = "Garis yang Tak Pernah Ketemu";
+                document.getElementById('wSub').innerText = "Sebuah Perjalanan Menerima Kenyataan";
+                document.getElementById('wBtn').innerText = "Mulai Membaca";
+            } else {
+                document.getElementById('wTitle').innerText = "Lines That Never Met";
+                document.getElementById('wSub').innerText = "A Journey of Accepting Reality";
+                document.getElementById('wBtn').innerText = "Start Reading";
+            }
+        }
+
+        function startRead() { loadChap(0); }
+
+        function loadChap(idx) {
+            currentIdx = idx;
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('reader').style.display = 'block';
+
+            document.querySelectorAll('.chap-item').forEach((el, i) => {
+                if(i === idx) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+
+            let data = novelData[currentLang].chapters[idx];
+
+            document.getElementById('cNum').innerText = data.num;
+            document.getElementById('cTitle').innerText = data.title;
+            
+            const body = document.getElementById('cContent');
+            body.innerHTML = '';
+            data.paragraphs.forEach(t => {
+                const p = document.createElement('p');
+                p.innerText = t;
+                body.appendChild(p);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openM(id) { document.getElementById(id).classList.add('active'); }
+        function closeM(id) { document.getElementById(id).classList.remove('active'); }
+
+        function setLang(lang) {
+            currentLang = lang;
+            if(lang === 'id') {
+                document.getElementById('lId').classList.add('active');
+                document.getElementById('lEn').classList.remove('active');
+                document.getElementById('sideTitle').innerText = "Daftar Isi";
+                document.getElementById('mSetTitle').innerText = "Setelan Bahasa";
+                document.getElementById('mSetDesc').innerText = "Pilih bahasa untuk membaca teks novel ini.";
+                document.getElementById('mAuthTitle').innerText = "Tentang Penulis";
+                document.getElementById('mAuthDesc').innerText = "Kreator di balik karya fiksi digital ini.";
+                document.getElementById('lRole').innerText = "Penulis Novel";
+            } else {
+                document.getElementById('lId').classList.remove('active');
+                document.getElementById('lEn').classList.add('active');
+                document.getElementById('sideTitle').innerText = "Table of Contents";
+                document.getElementById('mSetTitle').innerText = "Language Settings";
+                document.getElementById('mSetDesc').innerText = "Choose the language to read this novel.";
+                document.getElementById('mAuthTitle').innerText = "About the Author";
+                document.getElementById('mAuthDesc').innerText = "The creator behind this digital fiction work.";
+                document.getElementById('lRole').innerText = "Novel Author";
+            }
+            renderMenu();
+            if(currentIdx === -1) showWelcome(); else loadChap(currentIdx);
+        }
+    </script>
+</body>
+</html>
